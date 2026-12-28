@@ -110,7 +110,7 @@
     [["Message prepared", true], ["Marked sent by you", v.sent], ["Guest's consent logged", v.consented],
       ["Deposit recorded: " + money(v.paid, cur) + " of " + money(b.depositAsked, cur), v.paid > 0],
       ["Receipt issued for every payment", v.paid > 0 && v.unreceipted === 0], ["Outcome recorded", !!v.outcome],
-      ["Refund settled", !!v.settlement && v.refundOutstanding === 0]].forEach(function (s) {
+      ["Refund settled", !!v.settlement && v.refundOutstanding <= 0]].forEach(function (s) {
       var li = el("li", s[1] ? "done" : "todo"); li.appendChild(el("span", "mark", s[1] ? "Done" : "Not yet")); li.appendChild(document.createTextNode(" " + s[0])); st.appendChild(li);
     });
     var w = byId("d-warns"); w.textContent = "";
@@ -216,6 +216,7 @@
   document.querySelectorAll("#detail details.rec").forEach(function (d) {
     d.addEventListener("toggle", function () {
       if (d.open) d.querySelectorAll("input[type=date]").forEach(function (i) { i.value = today(); i.max = today(); });
+      if (d.open) byId("o-o").dispatchEvent(new Event("change")); // a reset form keeps its old date label otherwise
     });
   });
   document.querySelectorAll("form.recform").forEach(function (f) {
@@ -247,7 +248,7 @@
     printSheet(function (a) {
       a.appendChild(el("h2", null, b.payee.property + " · cancellation policy " + b.policyCode));
       a.appendChild(el("p", null, "Booking " + b.ref + " for " + b.guest + ", check-in " + b.checkIn + ", total " + money(b.total, cur) + ", deposit asked " + money(b.depositAsked, cur) + "."));
-      policyList(a, b.policy.lines);
+      policyList(a, v.policyLines);
       a.appendChild(el("p", "sign", "I have read this policy (code " + b.policyCode + ") and agree to it."));
       a.appendChild(el("p", "sign", "Guest signature: ______________________   Date: ____________"));
     });

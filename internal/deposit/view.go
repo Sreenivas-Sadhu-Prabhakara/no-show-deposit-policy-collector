@@ -18,6 +18,7 @@ type Line struct {
 // View is a booking replayed from the register. Nothing in it is stored.
 type View struct {
 	Booking     Booking     `json:"booking"`
+	PolicyLines []string    `json:"policyLines"` // the snapshot's wording, for the sheet the guest signs
 	Seq         int         `json:"seq"`
 	RecordedAt  string      `json:"recordedAt"`
 	Voided      bool        `json:"voided"`
@@ -64,7 +65,7 @@ func (l *Ledger) replay(be Entry, now time.Time) View {
 	b := *be.Booking
 	cur := b.Policy.Currency
 	msg := Message(b)
-	v := View{Booking: b, Seq: be.Seq, RecordedAt: be.RecordedAt, Message: msg,
+	v := View{Booking: b, PolicyLines: b.Policy.Lines(), Seq: be.Seq, RecordedAt: be.RecordedAt, Message: msg,
 		WhatsApp: WhatsAppLink(b.Phone, msg), SMS: SMSLink(b.Phone, msg), UPI: UPILink(b),
 		Lines: []Line{}, Warnings: []string{}}
 	void := l.voided()
@@ -125,8 +126,11 @@ func (l *Ledger) replay(be Entry, now time.Time) View {
 		if err != nil {
 			v.Warnings = append(v.Warnings, "The settlement could not be worked out: "+err.Error())
 		} else {
-			v.Settlement = &s
 			v.Outstanding = s.RefundDue - v.Refunded
+			if s.Outcome == Stayed { // money already handed back is not also taken off the bill
+				s.AppliedToBill, v.Outstanding = max(0, s.Paid-v.Refunded), 0
+			}
+			v.Settlement = &s
 		}
 	}
 	if v.Voided {
@@ -156,12 +160,19 @@ func (l *Ledger) replay(be Entry, now time.Time) View {
 		case v.Outstanding < 0:
 			v.Warnings = append(v.Warnings, fmt.Sprintf("You have refunded %s more than the policy requires.", f(-v.Outstanding)))
 		}
-	} else if localDate(now) > b.CheckIn {
-		v.Warnings = append(v.Warnings, "The check-in date has passed and no outcome is recorded. Record whether the guest stayed, cancelled or did not arrive.")
+	} else {
+		if v.Refunded > 0 {
+			v.Warnings = append(v.Warnings, fmt.Sprintf("Refunds of %s are recorded but no outcome stands, so nothing says they were due. Record how the booking ended.", f(v.Refunded)))
+		}
+		if localDate(now) > b.CheckIn {
+			v.Warnings = append(v.Warnings, "The check-in date has passed and no outcome is recorded. Record whether the guest stayed, cancelled or did not arrive.")
+		}
 	}
 	switch {
 	case v.Settlement != nil && v.Outstanding == 0:
 		v.Stage = "settled"
+	case v.Settlement != nil && v.Outstanding < 0:
+		v.Stage = "refunded more than owed"
 	case v.Settlement != nil:
 		v.Stage = "refund owed"
 	case v.Paid > 0:

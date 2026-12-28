@@ -285,3 +285,49 @@ func TestPayeeValidation(t *testing.T) {
 		t.Fatalf("%v %s", err, p.GCashNumber)
 	}
 }
+
+// Review: refunding more than the policy requires must not read "refund owed",
+// or the owner may pay the guest a second time.
+func TestOverRefundIsNotShownAsOwed(t *testing.T) {
+	l := newBooked(t)
+	ok(t)(l.AddPayment("B-0001", "2,500", "upi", "U1", "2027-01-05", at(0)))
+	ok(t)(l.SetOutcome("B-0001", Cancelled, "2027-01-15", at(10))) // 5 days: 50% = ₹1,250 due
+	ok(t)(l.AddRefund("B-0001", "2,500", "upi", "R1", "2027-01-15", at(10)))
+	v := view(t, l, at(10))
+	if v.Stage == "refund owed" || v.Stage != "refunded more than owed" || v.Outstanding != -125000 || !hasWarning(v, "₹1,250.00 more than the policy requires") {
+		t.Fatalf("%s %d %v", v.Stage, v.Outstanding, v.Warnings)
+	}
+}
+
+// Review: a stay after a refund (an outcome corrected late) credits only what
+// the property still holds, not the whole deposit again.
+func TestStayAfterRefundCreditsOnlyWhatIsHeld(t *testing.T) {
+	l := newBooked(t)
+	ok(t)(l.AddPayment("B-0001", "2,500", "upi", "U1", "2027-01-05", at(0)))
+	cancel, err := l.SetOutcome("B-0001", Cancelled, "2027-01-15", at(10))
+	ok(t)(cancel, err)
+	ok(t)(l.AddRefund("B-0001", "1,250", "upi", "R1", "2027-01-15", at(10)))
+	ok(t)(l.VoidEntry(cancel.Seq, "guest came after all", at(15)))
+	if v := view(t, l, at(15)); v.Settlement != nil || !hasWarning(v, "Refunds of ₹1,250.00 are recorded but no outcome stands") {
+		t.Fatalf("a refund with no outcome is silent: %v", v.Warnings)
+	}
+	ok(t)(l.SetOutcome("B-0001", Stayed, "2027-01-20", at(15)))
+	v := view(t, l, at(15))
+	if v.Settlement.AppliedToBill != 125000 || v.Outstanding != 0 || v.Stage != "settled" {
+		t.Fatalf("applied %d, outstanding %d, %s", v.Settlement.AppliedToBill, v.Outstanding, v.Stage)
+	}
+}
+
+// Review: the printed sheet a guest signs in person is drawn from the view; it
+// must carry the booking's own policy wording (it was empty before).
+func TestViewCarriesTheBookingsPolicyWording(t *testing.T) {
+	l := newBooked(t)
+	later := roomsPolicy()
+	later.LateRefundPct = 10
+	ok(t)(l.AddPolicy(later, at(1)))
+	v := view(t, l, at(1))
+	want := strings.Join(v.Booking.Policy.Lines(), "\n")
+	if len(v.PolicyLines) < 5 || strings.Join(v.PolicyLines, "\n") != want || v.Booking.Policy.Version != 1 {
+		t.Fatalf("sheet lines %q", v.PolicyLines)
+	}
+}
