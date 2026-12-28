@@ -1,0 +1,91 @@
+/* No-Show Deposit & Policy Collector: the few components the shared kit does
+   not carry. Built from the kit's tokens so both themes work. */
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+.datafile { font-size: .78rem; color: var(--ink-3); margin: 14px 0 0; overflow-wrap: anywhere; }
+.datafile code { font-family: var(--mono); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.empty { font-size: .9rem; color: var(--ink-3); }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); }
+.chainbad, .badline { color: var(--bad); font-weight: 600; border: 1px solid var(--bad); border-radius: 8px; padding: 10px 14px; margin: 14px 0 0; }
+.okline { color: var(--ok); font-weight: 600; }
+
+textarea, input[type=date] { width: 100%; font: inherit; font-size: .95rem; padding: 11px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+textarea:focus, input[type=date]:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+#d-msg { font-family: var(--mono); font-size: .82rem; line-height: 1.45; }
+a.btn { display: inline-block; text-decoration: none; }
+a.btn.ghost { color: var(--ink); }
+.btn.small { font-size: .8rem; padding: 6px 11px; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+
+.chip { display: inline-flex; align-items: center; font-family: var(--mono); font-size: .72rem; padding: 3px 8px;
+  border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip.green { color: var(--ok); border-color: var(--ok); }
+.chip.amber { color: var(--warn); border-color: var(--warn); }
+.chip.grey { color: var(--ink-3); }
+.code { font-family: var(--mono); font-size: .8rem; color: var(--tool-text); }
+
+.blist { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.bcard { font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--ink); padding: 12px 14px; }
+.bcard.on { border-left-color: var(--tool); background: var(--surface-2); }
+.bcard .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bcard .ref { font-family: var(--mono); font-weight: 700; }
+.bcard .who, .bcard .amt { font-size: .85rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.bcard .wcount { font-size: .8rem; color: var(--warn); font-weight: 600; }
+
+.stages { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 4px; }
+.stages li { font-size: .88rem; color: var(--ink-2); }
+.stages .mark { display: inline-block; min-width: 4.6em; font-family: var(--mono); font-size: .72rem; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--line-2); }
+.stages li.done .mark { color: var(--ok); border-color: var(--ok); }
+.stages li.todo .mark { color: var(--ink-3); }
+.warns { padding-left: 18px; margin: 10px 0; }
+.warns li { color: var(--warn); font-size: .88rem; font-weight: 600; margin: 4px 0; }
+
+dl.kvs { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: 4px 14px; margin: 12px 0 0; font-size: .88rem; }
+dl.kvs dt { color: var(--ink-3); }
+dl.kvs dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+dl.kvs dd.bad { color: var(--bad); font-weight: 700; }
+@media (max-width: 560px) { dl.kvs { grid-template-columns: 1fr; } dl.kvs dd { margin-bottom: 6px; } }
+
+.upibox { border: 1px dashed var(--warn); border-radius: 8px; padding: 10px 14px; margin: 14px 0; font-size: .85rem; color: var(--ink-2); }
+.upibox input { font-family: var(--mono); font-size: .78rem; }
+.stamp { font-family: var(--mono); font-size: .7rem; font-weight: 700; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 1px 6px; }
+
+details.rec { border: 1px solid var(--line); border-radius: var(--radius); margin: 8px 0; background: var(--surface); }
+details.rec > summary { cursor: pointer; padding: 11px 14px; font-weight: 600; font-size: .92rem; }
+details.rec form { padding: 0 14px 14px; }
+.voider summary { cursor: pointer; font-size: .8rem; color: var(--ink-2); padding: 6px 0; }
+.voidform { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .82rem; }
+.voidform input { flex: 1 1 180px; }
+
+.line { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin: 8px 0; background: var(--surface); }
+.line.voided { background: var(--surface-2); }
+.line.voided .what { text-decoration: line-through; }
+.line .lh { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.line .seq { font-family: var(--mono); font-size: .78rem; color: var(--ink-3); }
+.line .what { margin: 4px 0; font-size: .88rem; color: var(--ink); overflow-wrap: anywhere; }
+.line .meta { margin: 2px 0; font-size: .78rem; color: var(--ink-3); overflow-wrap: anywhere; }
+.line .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; margin-top: 6px; }
+.plines { margin: 6px 0; padding-left: 18px; font-size: .86rem; color: var(--ink-2); }
+
+fieldset.tiers { border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 14px; padding: 10px 14px; }
+fieldset.tiers legend { font-size: .85rem; font-weight: 600; color: var(--ink-2); padding: 0 4px; }
+.tier { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; font-size: .85rem; color: var(--ink-2); }
+.tier input { width: 6.5em; }
+
+.printarea { display: none; }
+@media print {
+  .noprint, .hero, .tabs, .flash, .datafile, .chainbad { display: none !important; }
+  .printarea { display: block; color: #000; }
+  .printarea .sign { margin-top: 28px; }
+  .printarea .fine { font-size: .78rem; margin-top: 20px; }
+  .printarea .voidstamp { font-size: 1.6rem; font-weight: 800; border: 3px solid #000; padding: 6px 10px; }
+}

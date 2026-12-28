@@ -1,0 +1,11 @@
+# the built binary
+/no-show-deposit-policy-collector
+/no-show-deposit-policy-collector.exe
+
+# the register: guest names, phone numbers and payment references, never commit it
+*-data.json
+*-data.json.tmp-*
+
+.tmp/
+.DS_Store
+*.swp

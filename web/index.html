@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>No-Show Deposit &amp; Policy Collector · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Deposit &amp; Policy <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero noprint">
+    <p class="eyebrow">Homestays, small hotels, banquet venues · India and the Philippines</p>
+    <h1>State your cancellation policy, collect the deposit, keep the proof</h1>
+    <p class="lede">Prepare a message that states your policy and asks for a deposit by UPI or GCash. Log the guest's agreement to that exact text, record the payment by its reference number, print a numbered acknowledgement, and let the tool work out the refund the policy promises.</p>
+    <div class="who">
+      <span class="pill">Runs on your machine · sends nothing</span>
+      <span class="pill reg">UPI (IN) · GCash e-money (PH)</span>
+    </div>
+  </section>
+
+  <p class="chainbad" id="chain" role="alert" hidden></p>
+  <p class="datafile noprint">Data file: <code id="data-file"></code></p>
+
+  <nav class="tabs seg noprint" aria-label="Sections">
+    <button type="button" data-tab="bookings" aria-pressed="true">Bookings</button>
+    <button type="button" data-tab="new" aria-pressed="false">New request</button>
+    <button type="button" data-tab="policies" aria-pressed="false">Policies</button>
+    <button type="button" data-tab="payee" aria-pressed="false">Payee &amp; property</button>
+    <button type="button" data-tab="register" aria-pressed="false">Register</button>
+  </nav>
+
+  <p class="flash noprint" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── bookings ───────── -->
+  <section class="card panel noprint" id="panel-bookings">
+    <h2>Bookings</h2>
+    <p class="empty" id="bookings-empty">No deposit requests yet. Set your payee details, write a policy, then prepare a request under New request.</p>
+    <div class="blist" id="blist"></div>
+  </section>
+
+  <section class="card panel noprint" id="detail" hidden>
+    <h2 id="d-title"></h2>
+    <p class="hint" id="d-sub"></p>
+    <ol class="stages" id="d-stages"></ol>
+    <ul class="warns" id="d-warns"></ul>
+    <div id="d-settle"></div>
+
+    <h3 class="sub">1. The message to send</h3>
+    <p class="hint">This tool sends nothing. Tap a button to open WhatsApp or your SMS app with the message typed in, send it yourself, then mark it sent below.</p>
+    <label class="sr" for="d-msg">Message text</label>
+    <textarea id="d-msg" rows="12" readonly></textarea>
+    <div class="btnrow">
+      <a class="btn primary" id="d-wa" target="_blank" rel="noopener noreferrer">Open in WhatsApp</a>
+      <a class="btn ghost" id="d-sms">Open in SMS app</a>
+      <button class="btn ghost" type="button" id="d-copy">Copy text</button>
+      <button class="btn ghost" type="button" id="d-printpolicy">Print policy sheet to sign</button>
+    </div>
+    <div id="d-upi" class="upibox" hidden>
+      <p><span class="stamp">UNVERIFIED LAYOUT</span> UPI payment link. The parameter names follow the common convention and were not checked against NPCI's published specification. Test it with your own UPI app before relying on it. Most chat apps do not make <code>upi://</code> links tappable, so the message carries your UPI ID and the amount in words.</p>
+      <p><a id="d-upilink" class="upilink">Open UPI link</a></p>
+      <label class="sr" for="d-upitext">UPI link text</label>
+      <input type="text" id="d-upitext" readonly>
+    </div>
+
+    <h3 class="sub">2. Record what happened</h3>
+    <p class="hint">The date you give is what you say happened. The register also keeps the moment you typed it, and shows both.</p>
+
+    <details class="rec" data-form="sent">
+      <summary>I sent the message</summary>
+      <form class="recform" data-action="sent">
+        <div class="row2">
+          <div class="field"><label for="s-ch">How</label><select id="s-ch" name="channel"><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option><option value="email">Email</option><option value="in-person">Handed over in person</option><option value="other">Other</option></select></div>
+          <div class="field"><label for="s-on">Sent on</label><div class="inp"><input type="date" id="s-on" name="on" required></div></div>
+        </div>
+        <button class="btn primary" type="submit">Mark sent</button>
+      </form>
+    </details>
+
+    <details class="rec" data-form="consent">
+      <summary>The guest agreed to the policy</summary>
+      <form class="recform" data-action="consent">
+        <div class="field"><label for="c-code">Policy code the guest quoted <span class="hint">must match the code sent with this booking</span></label><input type="text" id="c-code" name="code" required autocomplete="off"></div>
+        <div class="field"><label for="c-words">The guest's own words <span class="hint">paste their reply, or write "signed the printed sheet"</span></label><textarea id="c-words" name="words" rows="2" required></textarea></div>
+        <div class="row2">
+          <div class="field"><label for="c-ch">How</label><select id="c-ch" name="channel"><option value="whatsapp">WhatsApp reply</option><option value="sms">SMS reply</option><option value="email">Email reply</option><option value="in-person">Signed in person</option><option value="phone">On the phone</option><option value="other">Other</option></select></div>
+          <div class="field"><label for="c-on">Agreed on</label><div class="inp"><input type="date" id="c-on" name="on" required></div></div>
+        </div>
+        <button class="btn primary" type="submit">Log consent</button>
+      </form>
+    </details>
+
+    <details class="rec" data-form="payment">
+      <summary>I received a deposit payment</summary>
+      <form class="recform" data-action="payment">
+        <p class="hint">Check your own bank or wallet app first. This tool cannot see it: it records what you tell it.</p>
+        <div class="row2">
+          <div class="field"><label for="p-amt">Amount received <span class="hint cur"></span></label><input type="text" id="p-amt" name="amount" inputmode="decimal" required placeholder="e.g. 2,500.00"></div>
+          <div class="field"><label for="p-m">Method</label><select id="p-m" name="method"><option value="upi">UPI</option><option value="gcash">GCash</option><option value="bank">Bank transfer</option><option value="card">Card</option><option value="cash">Cash</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="p-ref">Reference number <span class="hint">UPI UTR, GCash ref no.; blank only for cash</span></label><input type="text" id="p-ref" name="reference" autocomplete="off"></div>
+          <div class="field"><label for="p-on">Received on</label><div class="inp"><input type="date" id="p-on" name="on" required></div></div>
+        </div>
+        <button class="btn primary" type="submit">Record payment</button>
+      </form>
+    </details>
+
+    <details class="rec" data-form="outcome">
+      <summary>The booking ended (stayed, cancelled or no-show)</summary>
+      <form class="recform" data-action="outcome">
+        <div class="row2">
+          <div class="field"><label for="o-o">Outcome</label><select id="o-o" name="outcome"><option value="cancelled">Guest cancelled</option><option value="noshow">No-show</option><option value="stayed">Guest stayed</option></select></div>
+          <div class="field"><label for="o-on" id="o-on-label">Date the guest told you they were cancelling</label><div class="inp"><input type="date" id="o-on" name="on" required></div></div>
+        </div>
+        <button class="btn primary" type="submit">Record outcome</button>
+      </form>
+    </details>
+
+    <details class="rec" data-form="refund">
+      <summary>I paid a refund</summary>
+      <form class="recform" data-action="refund">
+        <div class="row2">
+          <div class="field"><label for="r-amt">Amount refunded <span class="hint cur"></span></label><input type="text" id="r-amt" name="amount" inputmode="decimal" required></div>
+          <div class="field"><label for="r-m">Method</label><select id="r-m" name="method"><option value="upi">UPI</option><option value="gcash">GCash</option><option value="bank">Bank transfer</option><option value="card">Card</option><option value="cash">Cash</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r-ref">Reference number</label><input type="text" id="r-ref" name="reference" autocomplete="off"></div>
+          <div class="field"><label for="r-on">Refunded on</label><div class="inp"><input type="date" id="r-on" name="on" required></div></div>
+        </div>
+        <button class="btn primary" type="submit">Record refund</button>
+      </form>
+    </details>
+
+    <h3 class="sub">3. Everything recorded for this booking</h3>
+    <p class="hint">Nothing is ever edited or deleted. A mistake is voided by a new entry that says why; both stay visible.</p>
+    <div id="d-lines"></div>
+  </section>
+
+  <!-- ───────── new request ───────── -->
+  <section class="card panel noprint" id="panel-new" hidden>
+    <h2>Prepare a deposit request</h2>
+    <p class="note" id="new-blocked" hidden></p>
+    <form id="new-form">
+      <div class="field"><label for="n-pol">Policy</label><select id="n-pol" name="policyVersion" required></select></div>
+      <div class="row2">
+        <div class="field"><label for="n-guest">Guest name</label><input type="text" id="n-guest" name="guest" required autocomplete="off"></div>
+        <div class="field"><label for="n-phone">Guest mobile, with country code</label><input type="text" id="n-phone" name="phone" required inputmode="tel" placeholder="+91 98xxx xxxxx or +63 9xx xxx xxxx" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="n-ci">Check-in or event date</label><div class="inp"><input type="date" id="n-ci" name="checkIn" required></div></div>
+        <div class="field"><label for="n-total">Booking total <span class="hint cur" id="n-cur"></span></label><input type="text" id="n-total" name="total" required inputmode="decimal" placeholder="e.g. 10,000.00"></div>
+      </div>
+      <p class="hint" id="n-preview"></p>
+      <button class="btn primary" type="submit">Prepare the message</button>
+    </form>
+  </section>
+
+  <!-- ───────── policies ───────── -->
+  <section class="card panel noprint" id="panel-policies" hidden>
+    <h2>Cancellation policies</h2>
+    <p class="hint">A policy is never edited. Writing a changed one makes a new version; bookings already prepared keep the version they were sent, and the guest's consent is tied to it by its code.</p>
+    <div id="pol-list"></div>
+    <p class="empty" id="pol-empty">No policy yet. Write your first one below.</p>
+
+    <h3 class="sub">Write a new policy version</h3>
+    <p class="note">This tool does not judge whether your policy is fair or enforceable. In India, the Consumer Protection Act, 2019 (section 2(46)) counts manifestly excessive security deposits, and penalties wholly out of proportion to the loss, as unfair contract terms. In the Philippines, the Consumer Act (RA 7394, Article 52) prohibits unfair or unconscionable sales practices. Check your terms against them; the tool states your terms, it does not make them lawful.</p>
+    <form id="pol-form">
+      <div class="row2">
+        <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" name="name" required placeholder="e.g. Rooms, Banquet hall"></div>
+        <div class="field"><label for="f-cur">Currency</label><select id="f-cur" name="currency"><option value="INR">INR, rupees (UPI)</option><option value="PHP">PHP, pesos (GCash)</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="f-mode">Deposit</label><select id="f-mode" name="depositMode"><option value="percent">A percentage of the booking total</option><option value="fixed">A fixed amount</option></select></div>
+        <div class="field" id="f-pct-f"><label for="f-pct">Deposit, % of total</label><input type="number" id="f-pct" name="depositPct" min="1" max="100" step="1" required></div>
+        <div class="field" id="f-fix-f" hidden><label for="f-fix">Deposit amount</label><input type="text" id="f-fix" name="depositFixed" inputmode="decimal"></div>
+      </div>
+      <fieldset class="tiers">
+        <legend>Refund steps, by notice given before check-in</legend>
+        <div id="f-tiers"></div>
+        <button class="btn ghost" type="button" id="f-addtier">Add a step</button>
+      </fieldset>
+      <div class="row2">
+        <div class="field"><label for="f-late">Refund for a later cancellation, %</label><input type="number" id="f-late" name="lateRefundPct" min="0" max="100" step="1" required></div>
+        <div class="field"><label for="f-ns">Refund for a no-show, %</label><input type="number" id="f-ns" name="noShowRefundPct" min="0" max="100" step="1" required></div>
+      </div>
+      <div class="field"><label for="f-extra">Further terms <span class="hint">optional, one per line, printed exactly as typed</span></label><textarea id="f-extra" name="extra" rows="3"></textarea></div>
+      <button class="btn primary" type="submit">Save as a new version</button>
+    </form>
+  </section>
+
+  <!-- ───────── payee ───────── -->
+  <section class="card panel noprint" id="panel-payee" hidden>
+    <h2>Payee and property</h2>
+    <p class="hint">These are copied into each request when you prepare it. Changing them here does not change a message already prepared.</p>
+    <form id="payee-form">
+      <div class="field"><label for="y-prop">Property name</label><input type="text" id="y-prop" name="property" required></div>
+      <div class="row2">
+        <div class="field"><label for="y-upi">UPI ID <span class="hint">for rupee bookings, e.g. name@bank</span></label><input type="text" id="y-upi" name="upiId" autocomplete="off"></div>
+        <div class="field"><label for="y-upin">Name the UPI ID is registered to</label><input type="text" id="y-upin" name="upiName"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="y-gc">GCash mobile number <span class="hint">for peso bookings, 09xxxxxxxxx</span></label><input type="text" id="y-gc" name="gcashNumber" inputmode="tel" autocomplete="off"></div>
+        <div class="field"><label for="y-gcn">Name on the GCash account</label><input type="text" id="y-gcn" name="gcashName"></div>
+      </div>
+      <button class="btn primary" type="submit">Save payee details</button>
+    </form>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel noprint" id="panel-register" hidden>
+    <h2>The register</h2>
+    <p class="hint">Every entry, oldest first. Each entry carries a SHA-256 hash of its own content and of the entry before it, so an edit to the data file is detected and the entry named. That detects changes; it does not stop someone who can rewrite the whole file from rewriting the whole chain.</p>
+    <p id="chain-ok"></p>
+    <div id="reg-list"></div>
+  </section>
+
+  <!-- what gets printed -->
+  <section id="print-area" class="printarea"></section>
+</main>
+
+<footer class="foot noprint">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

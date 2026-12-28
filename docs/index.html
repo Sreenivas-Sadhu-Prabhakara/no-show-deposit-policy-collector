@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>No-Show Deposit &amp; Policy Collector · Open MSME</title>
+<meta name="description" content="A free, offline tool for homestays, small hotels and banquet venues in India and the Philippines: state a cancellation policy, ask for a deposit by UPI or GCash, log the guest's consent to the exact policy text, issue a numbered acknowledgement and work out the refund the policy promises.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Deposit &amp; Policy <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; hospitality · India and the Philippines</p>
+    <h1>No-show deposit and cancellation policy collector</h1>
+    <p class="lede">No-shows and last-minute cancellations hurt a ten-room property far more than a chain. The fix is old: state the policy plainly before the booking, take a deposit, and keep proof the guest agreed. This tool does that paperwork, on your own machine, and works out what the policy says you owe back.</p>
+    <div class="who">
+      <span class="pill">Homestays, small hotels, banquet venues</span>
+      <span class="pill reg">UPI (IN) · GCash e-money (PH)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Versioned policy</h3><p>Write refund steps by days of notice, a late-cancellation and a no-show rule. A change is a new version, never an edit, and every version has a short code computed from its exact wording.</p></div>
+      <div class="feat"><h3>A message, not a robot</h3><p>For each booking it prepares the text: the policy, the deposit, your UPI ID or GCash number, and "reply AGREE &lt;code&gt;". You open it in WhatsApp or SMS and send it yourself. It is shown as sent only when you mark it sent.</p></div>
+      <div class="feat"><h3>Consent to the exact text</h3><p>The guest's reply is logged only if it quotes the code of the version they were sent. A guest who agreed to version 1 is settled under version 1, even after you change the policy.</p></div>
+      <div class="feat"><h3>Deposit and acknowledgement</h3><p>You record the payment with its UPI UTR or GCash reference (the same reference cannot be counted twice), then print a numbered acknowledgement that carries the policy and the consent.</p></div>
+      <div class="feat"><h3>The refund, worked out</h3><p>Record that the guest stayed, cancelled or did not arrive. The tool applies the agreed version and shows the rule it used, the arithmetic, what is still owed and what you keep.</p></div>
+      <div class="feat"><h3>An append-only register</h3><p>Nothing is edited or deleted. A mistake is voided by a new entry that says why. Every entry is SHA-256 chained to the one before, and an edited data file is caught and the entry named.</p></div>
+    </div>
+
+    <h2>Worked example (made up)</h2>
+    <p>The names and figures here are invented to show the arithmetic. Do not copy them as your policy.</p>
+    <p>A homestay's policy: deposit 25% of the booking total; cancel 7 days or more ahead, 100% of the deposit back; 2 to 6 days ahead, 50%; later, nothing; no-show, nothing.</p>
+    <ol class="steps">
+      <li>A booking of ₹9,999.00. The deposit is 25% of 9,99,900 paise = 2,49,975 paise, <strong>₹2,499.75</strong>. A percentage deposit always rounds down, in the guest's favour.</li>
+      <li>The guest replies <code>AGREE P1-xxxxxx B-0001</code>, quoting the code of the policy they were sent, and pays ₹2,499.75 by UPI. You record the UTR and print acknowledgement R-0001.</li>
+      <li>Check-in is 20 January. On 15 January the guest cancels: 20 − 15 = <strong>5 calendar days</strong> of notice, which falls in the 2 to 6 day step: 50%.</li>
+      <li>50% of 2,49,975 paise is 1,24,987.5 paise. Refunds round up, in the guest's favour: <strong>₹1,249.88 owed back</strong>, and you keep ₹1,249.87. The tool says that rounding moved the figure.</li>
+      <li>Until you record a refund of ₹1,249.88, the booking shows "refund still owed" in amber.</li>
+    </ol>
+    <p>If the guest had paid the whole ₹9,999.00 by mistake and then not arrived, the policy would keep only the ₹2,499.75 deposit: the ₹7,499.25 above it is refundable in full.</p>
+
+    <h2>The rules it touches</h2>
+    <p>The tool hard-codes no rate, fee, limit or threshold. Your policy's figures are yours.</p>
+    <ul>
+      <li><strong>India, Consumer Protection Act, 2019, section 2(46).</strong> Among unfair contract terms it lists manifestly excessive security deposits and penalties wholly disproportionate to the loss. The tool does not judge your policy against this. It shows the warning beside the policy form.</li>
+      <li><strong>Philippines, Consumer Act (RA 7394), Article 52.</strong> It prohibits unfair or unconscionable sales acts and practices. The same applies: the tool states your terms, it does not make them lawful.</li>
+      <li><strong>UPI.</strong> The <code>upi://pay</code> link uses the common parameter names (<code>pa</code>, <code>pn</code>, <code>am</code>, <code>cu</code>, <code>tn</code>). We could not check these against NPCI's published specification, so the link is stamped <em>unverified layout</em>. Test it with your own app first.</li>
+      <li><strong>GCash.</strong> There is no public payment link for a personal GCash account. The message gives your number and account name, and the guest pays in their own app.</li>
+      <li><strong>The acknowledgement is not a tax document.</strong> It is this tool's own layout. It is not a tax invoice or GST receipt voucher (India), nor a BIR-registered invoice or receipt (Philippines).</li>
+    </ul>
+
+    <h2>How to run</h2>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/no-show-deposit-policy-collector
+cd no-show-deposit-policy-collector
+go run . -addr 127.0.0.1:8080 -data ./no-show-deposit-policy-collector-data.json</code></pre>
+    <p>Open the address it prints. Everything is kept in that one JSON file, readable only by your user account. Back it up like any other business record.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It sends nothing and checks no bank or wallet. "Received" means you said so and typed the reference.</li>
+      <li>It cannot host a page for the guest. The "link" is the WhatsApp or SMS message you send, plus an optional printed sheet to sign.</li>
+      <li>It counts calendar days and ignores the check-in hour.</li>
+      <li>It works on one machine. Two computers do not sync.</li>
+    </ul>
+    <p>Related Open MSME tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/commission-free-direct-booking-page/">Commission-Free Direct Booking Page</a> and <a href="https://sreenivas-sadhu-prabhakara.github.io/ota-calendar-sync-guard/">OTA Calendar Sync Guard</a>.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All Open MSME tools</a>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>
